@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quirófano Arcade — Casos Clínicos</title>
+  <style>
+    :root {
+      --bg: #0b1726;
+      --bg-2: #12263f;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #52637a;
+      --primary: #0ea5e9;
+      --primary-dark: #0369a1;
+      --accent: #14b8a6;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --border: #dbe6f2;
+      --shadow: 0 16px 40px rgba(2, 12, 27, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1d4ed8 0%, var(--bg) 48%, #060d17 100%);
+      color: var(--ink);
+      padding: 20px;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* PORTADA A PANTALLA COMPLETA */
+    .intro-card {
+      min-height: calc(100vh - 40px);
+      background: linear-gradient(135deg, #0d243b 0%, #134e63 58%, #0f766e 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 36px 34px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .intro-card::after {
+      content: "✚";
+      position: absolute;
+      right: -24px;
+      bottom: -55px;
+      font-size: 240px;
+      color: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    .intro-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .intro-hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 430px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(103, 232, 249, 0.34) 0%, rgba(20, 184, 166, 0.08) 55%, transparent 72%);
+      filter: blur(8px);
+      animation: glowPulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .matilde-img {
+      position: relative;
+      z-index: 2;
+      max-height: 470px;
+      max-width: 100%;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 20px 28px rgba(2, 12, 27, 0.55));
+      animation: matildeFloat 4.2s ease-in-out infinite;
+    }
+
+    @keyframes matildeFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.018); }
+    }
+
+    .hero-caption {
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #ccfbf1;
+      background: rgba(6, 13, 23, 0.45);
+      border: 1px solid rgba(153, 246, 228, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .pulse-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 184, 166, 0.24);
+      border: 1px solid rgba(94, 234, 212, 0.5);
+      color: #99f6e4;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      animation: floaty 2.4s ease-in-out infinite;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .intro-title {
+      font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+      margin: 16px 0 12px;
+      line-height: 1.08;
+    }
+
+    .intro-sub {
+      color: #e0f2fe;
+      max-width: 60ch;
+      font-size: 1.08rem;
+      margin: 0 0 24px;
+    }
+
+    .audio-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: #fef08a;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(254, 240, 138, 0.35);
+      padding: 8px 14px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modulos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .modulo-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .modulo-btn:hover {
+      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: #67e8f9;
+    }
+
+    .modulo-btn strong {
+      display: block;
+      font-size: 1.16rem;
+      margin-bottom: 6px;
+    }
+
+    .modulo-btn span {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    /* PANEL DE JUEGO */
+    .game-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .hud-box {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .hud-box small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .hud-box strong { font-size: 1.2rem; }
+    .hud-ok strong { color: var(--ok); }
+    .hud-bad strong { color: var(--bad); }
+    .hud-pts strong { color: var(--primary-dark); }
+
+    .barra-progreso {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .barra-relleno {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      transition: width 0.3s ease;
+    }
+
+    .caso-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      background: #e0f2fe;
+      color: #075985;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .vignette {
+      background: #f8fafc;
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0 18px;
+      font-size: 1.02rem;
+    }
+
+    .media-box {
+      margin: 14px 0 18px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .media-box img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .media-box figcaption {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .question-text {
+      font-size: 1.24rem;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+
+    .options { display: grid; gap: 11px; }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0f9ff;
+      transform: translateX(3px);
+    }
+
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+      color: #7f1d1d;
+    }
+
+    .feedback-panel {
+      display: none;
+      margin-top: 18px;
+      border-radius: 16px;
+      padding: 16px 18px;
+      gap: 16px;
+      align-items: center;
+      animation: popIn 0.24s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .feedback-panel.show { display: flex; }
+    .feedback-panel.ok { background: var(--ok-bg); border: 2px solid #86efac; color: #14532d; }
+    .feedback-panel.bad { background: var(--bad-bg); border: 2px solid #fca5a5; color: #7f1d1d; }
+
+    .mascot { width: 84px; height: 84px; flex-shrink: 0; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary-dark); color: #fff; }
+    .btn-primary:hover { background: #075985; }
+    .btn-secondary { background: #e2e8f0; color: var(--ink); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .stat-card {
+      border-radius: 14px;
+      padding: 18px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-card strong { display: block; font-size: 2rem; }
+
+    /* CONFETI Y PULGAR ARRIBA */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -18px;
+      width: 10px;
+      height: 18px;
+      border-radius: 2px;
+      animation: confettiFall var(--dur, 3.2s) linear var(--delay, 0s) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    .thumb-badge {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      animation: thumbPop 0.5s ease;
+    }
+
+    @keyframes thumbPop {
+      0% { transform: scale(0.5) rotate(-12deg); }
+      70% { transform: scale(1.12) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @media (max-width: 900px) {
+      .intro-card {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .intro-hero { min-height: 300px; }
+      .matilde-img { max-height: 320px; }
+    }
+
+    @media (max-width: 620px) {
+      .feedback-panel { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app"></div>
+
+  <script>
+    // ==========================================
+    // 1. MASCOTAS Y PULGAR ARRIBA SVG
+    // ==========================================
+    const MASCOTA_OK = `
+      <svg class="mascot" viewBox="0 0 100 100" aria-label="Mascota celebrando">
+        <circle cx="50" cy="54" r="34" fill="#2dd4bf" stroke="#0f766e" stroke-width="3"/>
+        <path d="M26 36 Q50 12 74 36 Z" fill="#0d9488"/>
+        <circle cx="38" cy="52" r="5" fill="#0f172a"/>
+        <circle cx="62" cy="52" r="5" fill="#0f172a"/>
+        <circle cx="36" cy="50" r="1.8" fill="#fff"/>
+        <circle cx="60" cy="50" r="1.8" fill="#fff"/>
+        <path d="M37 65 Q50 77 63 65" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="29" cy="60" r="5" fill="#fda4af" opacity="0.7"/>
+        <circle cx="71" cy="60" r="5" fill="#fda4af" opacity="0.7"/>
+      </svg>`;
+
+    const MASCOTA_BAD = `
+      <svg class="mascot" viewBox="0 0 100 100" aria-label="Mascota animando a reintentar">
+        <circle cx="50" cy="54" r="34" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+        <path d="M26 36 Q50 12 74 36 Z" fill="#d97706"/>
+        <circle cx="38" cy="52" r="4.5" fill="#0f172a"/>
+        <circle cx="62" cy="52" r="4.5" fill="#0f172a"/>
+        <path d="M38 69 Q50 59 62 69" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M32 42 L44 45" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+        <path d="M68 42 L56 45" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+
+    const PULGAR_ARRIBA_SVG = `
+      <svg class="thumb-badge" viewBox="0 0 100 100" aria-label="Pulgar arriba">
+        <circle cx="50" cy="50" r="44" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <path d="M36 48 H48 L56 26 C58 22 65 24 64 31 L61 44 H74 C79 44 82 49 80 54 L73 74 C71 78 67 80 62 80 H36 Z" fill="#0ea5e9"/>
+        <rect x="22" y="46" width="12" height="36" rx="4" fill="#0369a1"/>
+      </svg>`;
+
+    // ==========================================
+    // 2. AUDIO: EFECTOS + ARCADE 80s + SUSPENSO + FINALES
+    // ==========================================
+    let sonidoActivo = true;
+    let musicaActiva = true;
+    let audioDesbloqueado = false;
+    let audioCtx = null;
+    let timerMusica = null;
+    let pasoMusica = 0;
+
+    function asegurarAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function reproducirSonido(tipo) {
+      if (!sonidoActivo) return;
+      const ctx = asegurarAudioCtx();
+      if (!ctx) return;
+
+      const ahora = ctx.currentTime;
+      const notas = tipo === "ok"
+        ? [523.25, 659.25, 783.99, 1046.5]
+        : [330, 261.63];
+
+      notas.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = tipo === "ok" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, ahora + i * 0.09);
+        gain.gain.setValueAtTime(0.001, ahora + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.16, ahora + i * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ahora + i * 0.09 + (tipo === "ok" ? 0.25 : 0.32));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ahora + i * 0.09);
+        osc.stop(ahora + i * 0.09 + 0.35);
+      });
+    }
+
+    function reproducirVictoria() {
+      if (!sonidoActivo) return;
+      const ctx = asegurarAudioCtx();
+      if (!ctx) return;
+      const ahora = ctx.currentTime;
+      const fanfarria = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      const tiempos = [0, 0.12, 0.24, 0.38, 0.56, 0.72];
+      fanfarria.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, ahora + tiempos[i]);
+        gain.gain.setValueAtTime(0.001, ahora + tiempos[i]);
+        gain.gain.exponentialRampToValueAtTime(0.11, ahora + tiempos[i] + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ahora + tiempos[i] + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ahora + tiempos[i]);
+        osc.stop(ahora + tiempos[i] + 0.32);
+      });
+    }
+
+    function reproducirAplausos() {
+      if (!sonidoActivo) return;
+      const ctx = asegurarAudioCtx();
+      if (!ctx) return;
+      const bufferSize = ctx.sampleRate * 1.4;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const rafaga = Math.pow(Math.abs(Math.sin(i * 0.0045)), 6);
+        data[i] = (Math.random() * 2 - 1) * rafaga;
+      }
+      const ruido = ctx.createBufferSource();
+      ruido.buffer = buffer;
+      const filtro = ctx.createBiquadFilter();
+      filtro.type = "bandpass";
+      filtro.frequency.value = 1800;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.22, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.35);
+      ruido.connect(filtro);
+      filtro.connect(gain);
+      gain.connect(ctx.destination);
+      ruido.start();
+    }
+
+    function lanzarConfeti() {
+      limpiarConfeti();
+      const colores = ["#22d3ee", "#facc15", "#4ade80", "#fb7185", "#a78bfa", "#fb923c"];
+      const capa = document.createElement("div");
+      capa.className = "confetti-layer";
+      for (let i = 0; i < 85; i++) {
+        const p = document.createElement("div");
+        p.className = "confetti-piece";
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.background = colores[i % colores.length];
+        p.style.setProperty("--dur", `${2.4 + Math.random() * 2.2}s`);
+        p.style.setProperty("--delay", `${Math.random() * 0.8}s`);
+        capa.appendChild(p);
+      }
+      document.body.appendChild(capa);
+      setTimeout(() => capa.remove(), 5500);
+    }
+
+    function limpiarConfeti() {
+      document.querySelectorAll(".confetti-layer").forEach(el => el.remove());
+    }
+
+    // Tonada 1: Arcade 80s (Portada)
+    const MELODIA_80S = [
+      523.25, 0, 659.25, 783.99, 1046.5, 0, 783.99, 659.25,
+      587.33, 0, 698.46, 880.00, 1046.5, 0, 880.00, 783.99,
+      523.25, 0, 659.25, 783.99, 987.77, 0, 783.99, 659.25,
+      587.33, 659.25, 587.33, 523.25, 493.88, 0, 392.00, 0
+    ];
+    const BAJO_80S = [
+      130.81, 0, 130.81, 196.00, 130.81, 0, 196.00, 130.81,
+      146.83, 0, 146.83, 220.00, 146.83, 0, 220.00, 146.83,
+      130.81, 0, 130.81, 196.00, 123.47, 0, 196.00, 123.47,
+      146.83, 0, 164.81, 0, 196.00, 0, 98.00, 0
+    ];
+
+    // Tonada 2: Suspenso (mientras el usuario elige su inciso)
+    const MELODIA_INTRIGA = [
+      220.00, 233.08, 220.00, 0, 311.13, 293.66, 220.00, 0,
+      246.94, 261.63, 246.94, 0, 349.23, 311.13, 233.08, 0
+    ];
+    const PULSO_INTRIGA = [
+      110.00, 0, 110.00, 110.00, 116.54, 0, 110.00, 103.83,
+      110.00, 0, 110.00, 110.00, 123.47, 0, 103.83, 98.00
+    ];
+
+    function tocarNota(freq, duracion, tipoOnda, volumen) {
+      if (!freq || !audioCtx || !sonidoActivo || !musicaActiva) return;
+      const ahora = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = tipoOnda;
+      osc.frequency.setValueAtTime(freq, ahora);
+      gain.gain.setValueAtTime(0.0001, ahora);
+      gain.gain.exponentialRampToValueAtTime(volumen, ahora + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ahora + duracion);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(ahora);
+      osc.stop(ahora + duracion + 0.03);
+    }
+
+    function detenerMusica() {
+      if (timerMusica) {
+        clearInterval(timerMusica);
+        timerMusica = null;
+      }
+    }
+
+    function sincronizarMusica() {
+      detenerMusica();
+      if (!musicaActiva || !sonidoActivo) return;
+
+      const ctx = asegurarAudioCtx();
+      if (!ctx) return;
+
+      if (estado.pantalla === "intro") {
+        pasoMusica = 0;
+        timerMusica = setInterval(() => {
+          if (!musicaActiva || !sonidoActivo || estado.pantalla !== "intro") return;
+          const idx = pasoMusica % MELODIA_80S.length;
+          tocarNota(MELODIA_80S[idx], 0.14, "square", 0.055);
+          tocarNota(BAJO_80S[idx], 0.16, "triangle", 0.085);
+          pasoMusica++;
+        }, 175);
+      } else if (estado.pantalla === "jugando" && !estado.respondida) {
+        pasoMusica = 0;
+        timerMusica = setInterval(() => {
+          if (!musicaActiva || !sonidoActivo || estado.pantalla !== "jugando" || estado.respondida) return;
+          const idx = pasoMusica % MELODIA_INTRIGA.length;
+          tocarNota(MELODIA_INTRIGA[idx], 0.21, "sawtooth", 0.11);
+          tocarNota(PULSO_INTRIGA[idx], 0.22, "triangle", 0.14);
+          pasoMusica++;
+        }, 230);
+      }
+    }
+
+    function desbloquearAudioGlobal() {
+      const ctx = asegurarAudioCtx();
+      if (!ctx) return;
+      if (!audioDesbloqueado) {
+        audioDesbloqueado = true;
+        sincronizarMusica();
+        if (estado.pantalla === "intro") render();
+      }
+    }
+
+    function toggleMusica() {
+      musicaActiva = !musicaActiva;
+      audioDesbloqueado = true;
+      sincronizarMusica();
+      render();
+    }
+
+    function toggleSonido() {
+      sonidoActivo = !sonidoActivo;
+      audioDesbloqueado = true;
+      sincronizarMusica();
+      render();
+    }
+
+    // ==========================================
+    // 3. BANCO DE CASOS (LAVADO VE + MESA M,MR)
+    // ==========================================
+    const MODULOS = {
+      lavado: {
+        nombre: "Lavado VE",
+        subtitulo: "Lavado, secado, vestido y enguantado quirúrgico",
+        siguienteModulo: "mesa",
+        casos: [
+          {
+            id: "lav-1",
+            titulo: "Caso 1: Identificación de áreas y circulación",
+            imagen: "./lavado-caso1.png",
+            imagenCaption: "Zonas de restricción quirúrgica (negra, gris y blanca)",
+            vineta: "Paciente femenino de 48 años, programada para colecistectomía laparoscópica. La circulante la recibe en recepción preoperatoria (zona negra). Tras el cambio de uniforme, el personal pasa hacia los pasillos internos (CEyE). Al entrar a la sala, un estudiante con uniforme clínico general intenta acceder sin cubrepelo ni cubrebocas.",
+            pregunta: "¿Cuál es la conducta correcta que debe realizar el estudiante antes de ingresar a la sala de operaciones?",
+            opciones: [
+              "Ingresar directamente, ya que la sala de operaciones cuenta con ventilación controlada.",
+              "Colocarse únicamente guantes estériles para evitar contaminar el área.",
+              "Realizar la transición correspondiente, portar uniforme quirúrgico completo, gorro, cubrebocas y botas, respetando las zonas de restricción.",
+              "Ingresar acompañado de la enfermera circulante, independientemente de la indumentaria."
+            ],
+            correcta: 2,
+            retro: "El área gris es semirrestringida y exige uniforme quirúrgico completo, gorro que cubra todo el cabello, cubrebocas y botas. La zona blanca exige barreras de máxima restricción para evitar contaminación e infecciones cruzadas."
+          },
+          {
+            id: "lav-2",
+            titulo: "Caso 2: Selección de soluciones antisépticas",
+            imagen: "./lavado-caso2.png",
+            imagenCaption: "Preparación antiséptica de la piel preoperatoria",
+            vineta: "Paciente masculino de 56 años, programado para hernioplastia inguinal. La instrumentista verifica la antisepsia cutánea entre povidona yodada, clorhexidina y alcohol etílico al 70 %, buscando actividad bactericida y efecto residual prolongado.",
+            pregunta: "¿Cuál de las siguientes soluciones antisépticas cumple con las características descritas?",
+            opciones: [
+              "Alcohol etílico al 70 %, porque mantiene su efecto residual hasta seis horas.",
+              "Clorhexidina, en preparaciones de gluconato al 0.5–1.0 %, por su baja toxicidad y efecto residual prolongado.",
+              "Yodo al 8 %, porque no presenta efectos antimicrobianos sobre bacterias gram positivas.",
+              "Agua y jabón, porque eliminan completamente la flora residente de la piel."
+            ],
+            correcta: 1,
+            retro: "El gluconato de clorhexidina al 0.5–1.0 % ofrece baja toxicidad, actividad bactericida y efecto residual prolongado (hasta 6 horas), siempre considerando indicaciones y políticas institucionales."
+          },
+          {
+            id: "lav-3",
+            titulo: "Caso 3: Técnica del lavado quirúrgico de manos",
+            imagen: "./lavado-caso3.png",
+            imagenCaption: "Postura y arrastre distal a proximal en lavado quirúrgico",
+            vineta: "Enfermera instrumentista de 29 años realiza lavado quirúrgico por arrastre (lechos ungueales, dedos, espacios interdigitales, palma, dorso y antebrazo). Al terminar el primer tiempo, baja las manos por debajo de los codos y vuelve a cepillar una superficie ya lavada.",
+            pregunta: "¿Cuál es la acción correcta para garantizar la técnica adecuada?",
+            opciones: [
+              "Continuar con el segundo tiempo, ya que el antiséptico elimina cualquier microorganismo.",
+              "Enjuagar únicamente las manos y continuar sin repetir el lavado.",
+              "Repetir el lavado quirúrgico desde el primer tiempo, manteniendo las manos por encima de los codos y de distal a proximal.",
+              "Secar las manos de inmediato y calzar guantes estériles."
+            ],
+            correcta: 2,
+            retro: "Mantener las manos arriba de los codos evita que el agua contaminada escurra hacia zonas limpias. Si se rompe el principio o se re-cepilla una zona ya tratada, se repite desde el primer tiempo."
+          },
+          {
+            id: "lav-4",
+            titulo: "Caso 4: Secado y calzado de guantes quirúrgicos",
+            imagen: "./lavado-caso4.png",
+            imagenCaption: "Secado por esponjeo y técnica cerrada de enguantado",
+            vineta: "Tras 8 minutos de lavado por arrastre, una instrumentista de 34 años seca sus manos frotando vigorosamente desde antebrazos hacia dedos y saca los dedos de los puños de la bata antes de enguantarse.",
+            pregunta: "¿Cuál es la técnica correcta para evitar contaminación en el secado y calzado de guantes?",
+            opciones: [
+              "Frotar las manos con la compresa estéril y sacar los dedos de los puños antes de calzar.",
+              "Secar mediante pequeños golpecitos o esponjeo (lechos ungueales al tercio medio del antebrazo) y calzar guantes sin sacar las manos de los puños de la bata.",
+              "Secar primero antebrazos y usar ambas caras de la toalla para la misma extremidad.",
+              "Secar al aire y sujetar los guantes directamente por su superficie externa."
+            ],
+            correcta: 1,
+            retro: "El secado es por esponjeo (sin frotar), una cara por extremidad; en técnica cerrada, las manos permanecen dentro de los puños de la bata para no contaminar la cara externa del guante."
+          },
+          {
+            id: "lav-5",
+            titulo: "Caso 5: Comunicación efectiva y seguridad",
+            imagen: "./lavado-caso5.png",
+            imagenCaption: "Bucle cerrado y seguridad en el quirófano",
+            vineta: "Durante una colecistectomía laparoscópica, el ruido del aspirador impide escuchar bien el nombre de una pinza. La instrumentista entrega otra por duda y el ayudante calla para no interrumpir.",
+            pregunta: "¿Cuál es la intervención más adecuada para garantizar la comunicación efectiva y la seguridad?",
+            opciones: [
+              "Entregar un instrumental aproximado para no retrasar la cirugía.",
+              "Esperar a que el cirujano detecte el error y pida de nuevo.",
+              "Aplicar bucle cerrado: pedir repetir, confirmar verbalmente el instrumental y comunicar dudas o riesgos.",
+              "Dejar que solo el cirujano corrija cualquier error del equipo."
+            ],
+            correcta: 2,
+            retro: "El bucle cerrado (pedir, repetir, validar) y el aplanamiento de la jerarquía permiten expresar dudas a tiempo y protegen la seguridad del paciente."
+          }
+        ]
+      },
+      mesa: {
+        nombre: "Mesa M,MR",
+        subtitulo: "Mesa Mayo, mesa de riñón, vestido y cirugía segura",
+        siguienteModulo: null,
+        casos: [
+          {
+            id: "mesa-1",
+            titulo: "Caso 1: Zonificación y bioseguridad",
+            imagen: "./mesa-caso1.png",
+            imagenCaption: "Acceso a zona gris / semirrestringida",
+            vineta: "Un integrante recién llegado de consulta externa con bata clínica entra directo a los pasillos internos del quirófano (CEyE, tarjas, recuperación) sin uniforme quirúrgico, gorro, cubrebocas ni botas.",
+            pregunta: "¿Qué violación a la zonificación y bioseguridad ocurre en esta situación?",
+            opciones: [
+              "Ingresa a la zona gris (área semirrestringida) sin la barrera exigida, favoreciendo contaminación o infecciones cruzadas.",
+              "Ninguna, porque el área gris permite ropa clínica general.",
+              "Solo incumple la zona blanca, ya que en la gris basta con lavado de manos.",
+              "Únicamente debió usar guantes estériles sobre la bata clínica."
+            ],
+            correcta: 0,
+            retro: "La zona gris exige uniforme quirúrgico completo, cubrepelo, cubrebocas y botas; entrar con bata clínica rompe la barrera e incrementa infecciones cruzadas."
+          },
+          {
+            id: "mesa-2",
+            titulo: "Caso 2: Cirugía segura — Fase de entrada",
+            imagen: "./mesa-caso2.png",
+            imagenCaption: "Lista de verificación de cirugía segura (OMS)",
+            vineta: "Antes de la inducción anestésica de una colecistectomía, el coordinador verifica identidad, sitio, consentimiento y oxímetro con el paciente y el anestesiólogo; el cirujano aún no entra.",
+            pregunta: "¿Qué corresponde hacer respecto a la fase de entrada en este momento?",
+            opciones: [
+              "Completar la revisión verbal con el anestesiólogo (hemorragia, vía aérea, alergias, equipo) y delimitación si aplica; la ausencia del cirujano no impide cerrar esta fase.",
+              "Suspender la anestesia hasta que el cirujano refirme el consentimiento dentro de la sala.",
+              "Omitir la entrada y pasar a la salida porque el paciente está consciente.",
+              "Hacer el conteo final de gasas e instrumental antes de inducir."
+            ],
+            correcta: 0,
+            retro: "En la entrada se valida identidad, sitio, consentimiento, oxímetro y seguridad anestésica. El conteo final y etiquetado de muestras pertenecen a la salida."
+          },
+          {
+            id: "mesa-3",
+            titulo: "Caso 3: Rol de la enfermera circulante",
+            imagen: "./mesa-caso3.png",
+            imagenCaption: "Apoyo externo al campo estéril",
+            vineta: "En el transoperatorio, la circulante coloca la placa del electrodo inactivo, orienta la lámpara y participa en conteos de gasas e instrumental sin bata ni guantes estériles.",
+            pregunta: "¿Por qué la enfermera circulante no utiliza bata ni guantes estériles en estas funciones?",
+            opciones: [
+              "Porque es personal no estéril que apoya desde fuera del campo estéril (monitorización, insumos, iluminación, registros y recuentos).",
+              "Porque está prohibido usar guantes en la zona blanca.",
+              "Porque el electrodo inactivo exige contacto directo sin guantes.",
+              "Porque la instrumentista asume toda la circulación y registros."
+            ],
+            correcta: 0,
+            retro: "La circulante opera fuera del campo estéril para proveer insumos, registrar eventos, colocar placa de retorno y coordinar recuentos."
+          },
+          {
+            id: "mesa-4",
+            titulo: "Caso 4: Apertura del bulto y mesa de riñón",
+            imagen: "./mesa-caso4.png",
+            imagenCaption: "Manipulación aséptica de cubiertas del bulto",
+            vineta: "Tras lavado clínico, se abre la cubierta externa del bulto y luego la interna tomando cada punta en orden desde su lado, sin cruzar el brazo por encima ni sacudir.",
+            pregunta: "¿Cuál es el fundamento de esta técnica y de evitar cruzar el brazo o sacudir?",
+            opciones: [
+              "La cubierta externa se considera contaminada; evitar cruzar el brazo o sacudir protege la esterilidad interna y previene contaminación aérea o por contacto.",
+              "Sacudir desprende microorganismos de forma estéril.",
+              "Cruzar el antebrazo es obligatorio para tensar la tela.",
+              "La cubierta externa ya es estéril y puede tocarse con objetos no estériles."
+            ],
+            correcta: 0,
+            retro: "La cubierta externa puede abrirse con manos lavadas clínicamente; la interna exige técnica cuidadosa sin cruzar brazos ni sacudir para conservar la asepsia."
+          },
+          {
+            id: "mesa-5",
+            titulo: "Caso 5: Instrumental y disección",
+            imagen: "./mesa-caso5.png",
+            imagenCaption: "Selección de pinzas y disección roma",
+            vineta: "El cirujano necesita separar tejidos delicados con un 'puchito' y en otro momento sujetar piel o aponeurosis con pinza de disección.",
+            pregunta: "¿Qué elección de instrumento y precaución corresponde en cada caso?",
+            opciones: [
+              "Montar el 'puchito' en pinza curva Kelly o Rochester para disección roma, y usar disección con dientes en piel/aponeurosis (sin dientes en tejidos delicados).",
+              "Usar pinza con dientes en órganos delicados y evitar pinzas para el 'puchito'.",
+              "Usar bisturí montado para disección roma.",
+              "Sujetar aponeurosis con pinza sin dientes para fijarla."
+            ],
+            correcta: 0,
+            retro: "La disección roma con 'puchito' en Kelly/Rochester minimiza daño; las pinzas con dientes van en piel/aponeurosis y las sin dientes en tejidos delicados."
+          }
+        ]
+      }
+    };
+
+    // ==========================================
+    // 4. ESTADO Y RENDERIZADO
+    // ==========================================
+    const estado = {
+      pantalla: "intro",
+      moduloKey: "lavado",
+      indice: 0,
+      buenas: 0,
+      malas: 0,
+      puntos: 0,
+      respondida: false
+    };
+
+    const app = document.getElementById("app");
+
+    function obtenerListaCasos() {
+      if (estado.moduloKey === "maraton") {
+        return [...MODULOS.lavado.casos, ...MODULOS.mesa.casos];
+      }
+      return MODULOS[estado.moduloKey].casos;
+    }
+
+    function iniciarModulo(key) {
+      limpiarConfeti();
+      audioDesbloqueado = true;
+      estado.moduloKey = key;
+      estado.indice = 0;
+      estado.buenas = 0;
+      estado.malas = 0;
+      estado.puntos = 0;
+      estado.respondida = false;
+      estado.pantalla = "jugando";
+      render();
+      sincronizarMusica();
+    }
+
+    function irAInicio() {
+      limpiarConfeti();
+      estado.pantalla = "intro";
+      estado.respondida = false;
+      render();
+      sincronizarMusica();
+    }
+
+    function render() {
+      if (estado.pantalla === "intro") return renderIntro();
+      if (estado.pantalla === "jugando") return renderPregunta();
+      return renderResumen();
+    }
+
+    function renderIntro() {
+      app.innerHTML = `
+        <section class="intro-card">
+          <div class="intro-content">
+            <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center;">
+              <span class="pulse-tag">● MODO EXPOSICIÓN INTERACTIVA</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-ghost" onclick="toggleMusica()">${musicaActiva ? "🎵 Música ON" : "🔇 Música OFF"}</button>
+                <button class="btn btn-ghost" onclick="toggleSonido()">${sonidoActivo ? "🔊 SFX ON" : "🔇 SFX OFF"}</button>
+              </div>
+            </div>
+            <h1 class="intro-title">Quirófano Arcade: Casos Clínicos</h1>
+            <p class="intro-sub">
+              Pon a prueba a tu auditorio con casos reales de bioseguridad, cirugía segura y técnica quirúrgica. Durante cada pregunta escucharás una tonada de suspenso hasta elegir tu respuesta.
+            </p>
+            ${!audioDesbloqueado && musicaActiva ? `
+              <div class="audio-hint">
+                <span>🎧 Haz clic en cualquier lugar de la pantalla (o en <strong>🎵 Música ON</strong>) para activar la tonada arcade de los 80s.</span>
+              </div>
+            ` : ""}
+            <div class="modulos-grid">
+              <button class="modulo-btn" onclick="iniciarModulo('lavado')">
+                <strong>🧼 Lavado VE</strong>
+                <span>5 casos · Áreas, antisépticos, lavado, secado, enguantado y bucle cerrado.</span>
+              </button>
+              <button class="modulo-btn" onclick="iniciarModulo('mesa')">
+                <strong>🩺 Mesa M,MR</strong>
+                <span>5 casos · Zonificación, entrada OMS, circulante, bulto estéril e instrumental.</span>
+              </button>
+              <button class="modulo-btn" onclick="iniciarModulo('maraton')">
+                <strong>🏆 Maratón Completa</strong>
+                <span>10 casos combinados de ambos procedimientos para cierre de exposición.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="intro-hero">
+            <div class="hero-glow"></div>
+            <img
+              src="./matilde-montoya.png"
+              alt="Matilde Montoya Lafragua"
+              class="matilde-img"
+            />
+            <div class="hero-caption">Dra. Matilde Montoya Lafragua · Inspiración quirúrgica</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPregunta() {
+      const lista = obtenerListaCasos();
+      const caso = lista[estado.indice];
+      const total = lista.length;
+      const pct = Math.round(((estado.indice + (estado.respondida ? 1 : 0)) / total) * 100);
+      const etiquetaModulo = estado.moduloKey === "maraton" ? "Maratón (10 casos)" : MODULOS[estado.moduloKey].nombre;
+
+      app.innerHTML = `
+        <section class="game-card">
+          <div class="hud">
+            <div class="hud-box hud-pts"><small>Puntos</small><strong>${estado.puntos}</strong></div>
+            <div class="hud-box hud-ok"><small>Correctas</small><strong>${estado.buenas}</strong></div>
+            <div class="hud-box hud-bad"><small>Incorrectas</small><strong>${estado.malas}</strong></div>
+            <div class="hud-box"><small>Avance</small><strong>${estado.indice + 1}/${total}</strong></div>
+          </div>
+
+          <div class="barra-progreso">
+            <div class="barra-relleno" style="width:${pct}%"></div>
+          </div>
+
+          <div class="caso-meta">
+            <span class="pill">${etiquetaModulo}</span>
+            <span class="pill" style="background:#f1f5f9; color:#334155;">${caso.titulo}</span>
+            <button class="btn btn-secondary" style="margin-left:auto; padding:6px 12px; font-size:0.85rem;" onclick="toggleMusica()">
+              ${musicaActiva ? "🎵" : "🔇"}
+            </button>
+            <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.85rem;" onclick="toggleSonido()">
+              ${sonidoActivo ? "🔊" : "🔇"}
+            </button>
+          </div>
+
+          <div class="vignette"><strong>Caso clínico:</strong> ${caso.vineta}</div>
+
+          ${caso.imagen ? `
+            <figure class="media-box" id="media-box">
+              <img src="${caso.imagen}" alt="${caso.imagenCaption || caso.titulo}" onerror="document.getElementById('media-box').style.display='none';" />
+              <figcaption>${caso.imagenCaption || ""}</figcaption>
+            </figure>
+          ` : ""}
+
+          <h2 class="question-text">${caso.pregunta}</h2>
+
+          <div class="options">
+            ${caso.opciones.map((op, i) => `
+              <button class="opt-btn" onclick="responder(${i})">${op}</button>
+            `).join("")}
+          </div>
+
+          <div class="feedback-panel" id="feedback"></div>
+
+          <div class="actions">
+            <button class="btn btn-secondary" onclick="irAInicio()">Inicio</button>
+            <button class="btn btn-primary" id="btn-next" style="display:none;" onclick="siguiente()">
+              ${estado.indice + 1 < total ? "Siguiente caso →" : "Ver porcentaje final"}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function responder(elegida) {
+      if (estado.respondida) return;
+      estado.respondida = true;
+      detenerMusica();
+
+      const lista = obtenerListaCasos();
+      const caso = lista[estado.indice];
+      const esOk = elegida === caso.correcta;
+
+      if (esOk) {
+        estado.buenas++;
+        estado.puntos += 100;
+        reproducirSonido("ok");
+      } else {
+        estado.malas++;
+        reproducirSonido("bad");
+      }
+
+      document.querySelectorAll(".opt-btn").forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === caso.correcta) btn.classList.add("correct");
+        else if (i === elegida) btn.classList.add("wrong");
+      });
+
+      const fb = document.getElementById("feedback");
+      fb.className = `feedback-panel show ${esOk ? "ok" : "bad"}`;
+      fb.innerHTML = `
+        ${esOk ? MASCOTA_OK : MASCOTA_BAD}
+        <div>
+          <strong style="font-size:1.1rem;">${esOk ? "¡Logrado! (+100 pts)" : "¡Vuelve a intentarlo en el próximo repaso!"}</strong>
+          <p style="margin:6px 0 0;">${caso.retro}</p>
+        </div>
+      `;
+
+      document.getElementById("btn-next").style.display = "inline-block";
+      renderHudEnVivo(lista.length);
+    }
+
+    function renderHudEnVivo(total) {
+      const boxes = document.querySelectorAll(".hud-box strong");
+      if (boxes.length >= 4) {
+        boxes[0].textContent = estado.puntos;
+        boxes[1].textContent = estado.buenas;
+        boxes[2].textContent = estado.malas;
+        boxes[3].textContent = `${estado.indice + 1}/${total}`;
+      }
+    }
+
+    function siguiente() {
+      const lista = obtenerListaCasos();
+      if (estado.indice + 1 < lista.length) {
+        estado.indice++;
+        estado.respondida = false;
+        renderPregunta();
+        sincronizarMusica();
+      } else {
+        detenerMusica();
+        estado.pantalla = "resumen";
+        render();
+      }
+    }
+
+    function renderResumen() {
+      const total = estado.buenas + estado.malas;
+      const pct = total ? Math.round((estado.buenas / total) * 100) : 0;
+      const esPerfecto = pct === 100 && total > 0;
+      const mod = MODULOS[estado.moduloKey];
+      const tieneSiguiente = mod && mod.siguienteModulo;
+
+      app.innerHTML = `
+        <section class="game-card">
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            ${esPerfecto ? "" : PULGAR_ARRIBA_SVG}
+            <div>
+              <span class="pill">${esPerfecto ? "¡100% Perfecto — Victoria!" : "Buen intento — ¡Aplausos!"}</span>
+              <h1 style="margin:8px 0 4px;">Porcentaje de desempeño: ${pct}%</h1>
+              <p style="color:var(--muted); margin:0;">
+                ${esPerfecto
+                  ? "¡Dominio total del bloque! Celebramos con confeti y fanfarria."
+                  : "¡Gran esfuerzo! Sigue repasando para llegar al 100%."}
+              </p>
+            </div>
+          </div>
+
+          <div class="summary-stats">
+            <div class="stat-card" style="border-color:#86efac; background:#f0fdf4;">
+              <small style="color:var(--ok); font-weight:700;">ACIERTOS BUENOS</small>
+              <strong style="color:var(--ok);">${estado.buenas}</strong>
+            </div>
+            <div class="stat-card" style="border-color:#fca5a5; background:#fef2f2;">
+              <small style="color:var(--bad); font-weight:700;">ACIERTOS MALOS</small>
+              <strong style="color:var(--bad);">${estado.malas}</strong>
+            </div>
+            <div class="stat-card">
+              <small style="color:var(--primary-dark); font-weight:700;">PUNTOS</small>
+              <strong style="color:var(--primary-dark);">${estado.puntos}</strong>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-secondary" onclick="iniciarModulo(estado.moduloKey)">↻ Volver a intentarlo</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="irAInicio()">Menú de módulos</button>
+              ${tieneSiguiente
+                ? `<button class="btn btn-primary" onclick="iniciarModulo('${mod.siguienteModulo}')">Continuar a ${MODULOS[mod.siguienteModulo].nombre} →</button>`
+                : `<button class="btn btn-primary" onclick="iniciarModulo('maraton')">Jugar Maratón (10 casos) →</button>`
+              }
+            </div>
+          </div>
+        </section>
+      `;
+
+      if (esPerfecto) {
+        lanzarConfeti();
+        reproducirVictoria();
+      } else {
+        reproducirAplausos();
+      }
+    }
+
+    document.addEventListener("pointerdown", desbloquearAudioGlobal, { passive: true });
+    document.addEventListener("keydown", desbloquearAudioGlobal, { passive: true });
+
+    render();
+  </script>
+</body>
+</html>
